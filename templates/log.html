@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Log — SC6106</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <main class="container">
+        <h2>User Activity Log</h2>
+        {% if rows %}
+            <ul class="log-list">
+                {% for row in rows %}
+                    <li><strong>{{ row[1] }}</strong> — <span>{{ row[2] }}</span></li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="subtitle">No user records yet.</p>
+        {% endif %}
+        <form action="{{ url_for('main') }}" method="get">
+            <input type="submit" value="Back to Main" class="secondary-btn">
+        </form>
+    </main>
+</body>
+</html>

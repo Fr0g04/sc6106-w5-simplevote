@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Vote — SC6106</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <script defer src="https://cdn.jsdelivr.net/npm/web3@1.5.2/dist/web3.min.js"></script>
+    <script defer src="{{ url_for('static', filename='simpleVote.js') }}"></script>
+</head>
+<body>
+    <main class="container" id="simple-vote" data-contract-address="{{ contract_address }}" data-chain-id="{{ chain_id }}">
+        <h2>Simple Vote</h2>
+        <p class="subtitle">Sepolia Testnet (Chain ID: {{ chain_id }})</p>
+        <p class="meta">Contract: <code>{{ contract_address }}</code></p>
+
+        <div class="actions">
+            <button id="vote-yes" type="button" disabled>Vote Yes</button>
+            <button id="vote-no" type="button" disabled>Vote No</button>
+            <button id="view-results" type="button" disabled class="secondary-btn">View Results</button>
+        </div>
+
+        <div class="results-card">
+            <div class="metric">
+                <span class="label">Yes Votes</span>
+                <span id="yes-count" class="value">&mdash;</span>
+            </div>
+            <div class="metric">
+                <span class="label">No Votes</span>
+                <span id="no-count" class="value">&mdash;</span>
+            </div>
+        </div>
+
+        <p id="vote-status" class="status-msg" role="status"></p>
+
+        <form action="{{ url_for('main') }}" method="get">
+            <input type="submit" value="Back to Main" class="secondary-btn">
+        </form>
+    </main>
+</body>
+</html>

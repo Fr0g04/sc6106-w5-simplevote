@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SC6106 Simple Vote DApp</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <main class="container">
+        <h2>SC6106 Blockchain DApp</h2>
+        <p class="subtitle">Week 5 Special Marks — Simple Vote</p>
+        <form action="{{ url_for('main') }}" method="post">
+            <label for="user-name">Enter your name</label>
+            <input id="user-name" type="text" name="q" placeholder="Your name" required>
+            <input type="submit" value="Enter">
+        </form>
+        <form action="{{ url_for('simple_vote') }}" method="get">
+            <input type="submit" value="Go Directly to Simple Vote" class="secondary-btn">
+        </form>
+    </main>
+</body>
+</html>

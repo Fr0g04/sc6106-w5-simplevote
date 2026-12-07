@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Main — SC6106 DApp</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <main class="container">
+        <h2>Main Menu</h2>
+        {% if logs_cleared %}
+            <p class="status-msg" role="status">All user logs cleared.</p>
+        {% endif %}
+        <form action="{{ url_for('simple_vote') }}" method="get">
+            <input type="submit" value="Simple Vote (Sepolia DApp)">
+        </form>
+        <form action="{{ url_for('log') }}" method="get">
+            <input type="submit" value="User Log" class="secondary-btn">
+        </form>
+        <form action="{{ url_for('clear_logs') }}" method="post" onsubmit="return confirm('Delete all user logs?');">
+            <input type="submit" value="Clear All Logs" class="danger-btn">
+        </form>
+        <form action="{{ url_for('index') }}" method="get">
+            <input type="submit" value="Exit" class="secondary-btn">
+        </form>
+    </main>
+</body>
+</html>
