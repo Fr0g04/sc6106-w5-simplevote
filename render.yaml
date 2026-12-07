@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: sc6106-w5-simplevote
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: SIMPLE_VOTE_CONTRACT_ADDRESS
+        value: "0x4c61b5d9782fB26C38CC90388E8EF91187DBd589"
+      - key: SIMPLE_VOTE_CHAIN_ID
+        value: "11155111"
