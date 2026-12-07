@@ -7,6 +7,7 @@ const yesCountEl = document.getElementById("yes-count");
 const noCountEl = document.getElementById("no-count");
 const voteStatusEl = document.getElementById("vote-status");
 const chainId = Number(configuredChainId);
+const targetChainHex = "0x" + chainId.toString(16);
 
 const voteABI = [
     { type: "function", name: "voteYes", inputs: [], outputs: [], stateMutability: "nonpayable" },
@@ -23,17 +24,50 @@ function setBusy(busy) {
     viewResultsBtn.disabled = busy;
 }
 
-function initVoting(web3) {
+async function ensureSepoliaNetwork(provider, web3) {
+    const currentChainId = await web3.eth.getChainId();
+    if (currentChainId === chainId) {
+        return;
+    }
+    voteStatusEl.textContent = "Switching MetaMask to Sepolia test network...";
+    try {
+        await provider.request({
+            method: "wallet_switchEthereumChain",
+            params: [{ chainId: targetChainHex }],
+        });
+    } catch (switchError) {
+        if (switchError && (switchError.code === 4902 || switchError.code === -32603)) {
+            await provider.request({
+                method: "wallet_addEthereumChain",
+                params: [
+                    {
+                        chainId: targetChainHex,
+                        chainName: "Sepolia Testnet",
+                        nativeCurrency: { name: "SepoliaETH", symbol: "ETH", decimals: 18 },
+                        rpcUrls: ["https://ethereum-sepolia-rpc.publicnode.com"],
+                        blockExplorerUrls: ["https://sepolia.etherscan.io"],
+                    },
+                ],
+            });
+        } else {
+            throw switchError;
+        }
+    }
+}
+
+function initVoting(provider) {
+    const web3 = new Web3(provider);
     const contract = new web3.eth.Contract(voteABI, contractAddress);
 
     async function verifyNetworkAndContract() {
+        await ensureSepoliaNetwork(provider, web3);
         const currentChainId = await web3.eth.getChainId();
         if (currentChainId !== chainId) {
             throw new Error(`Please switch MetaMask to Sepolia (chain ID ${chainId}).`);
         }
         const bytecode = await web3.eth.getCode(contractAddress);
         if (!bytecode || bytecode === "0x") {
-            throw new Error("No contract bytecode found at the configured address on this network.");
+            throw new Error("No contract bytecode found at the configured address on Sepolia.");
         }
     }
 
@@ -45,7 +79,7 @@ function initVoting(web3) {
 
     async function submitVote(methodName) {
         setBusy(true);
-        voteStatusEl.textContent = "Confirm the transaction in MetaMask...";
+        voteStatusEl.textContent = "Connecting wallet & checking Sepolia network...";
         let txHash;
         try {
             await verifyNetworkAndContract();
@@ -53,6 +87,7 @@ function initVoting(web3) {
             if (!account) {
                 throw new Error("Please select an account in MetaMask.");
             }
+            voteStatusEl.textContent = "Confirm the transaction in MetaMask...";
             const method = contract.methods[methodName]();
             const gas = await method.estimateGas({ from: account });
             await method
@@ -67,7 +102,7 @@ function initVoting(web3) {
             if (txHash) {
                 voteStatusEl.textContent = `Transaction ${txHash} failed or timed out. Please check MetaMask.`;
             } else if (error && error.code === 4001) {
-                voteStatusEl.textContent = "MetaMask signature request was cancelled.";
+                voteStatusEl.textContent = "MetaMask request was cancelled.";
             } else {
                 voteStatusEl.textContent = error.message || "Transaction error.";
             }
@@ -80,7 +115,7 @@ function initVoting(web3) {
     voteNoBtn.addEventListener("click", () => submitVote("voteNo"));
     viewResultsBtn.addEventListener("click", async () => {
         setBusy(true);
-        voteStatusEl.textContent = "Loading on-chain vote totals...";
+        voteStatusEl.textContent = "Checking Sepolia network & loading vote totals...";
         try {
             await verifyNetworkAndContract();
             await refreshResults();
@@ -93,8 +128,10 @@ function initVoting(web3) {
     });
 
     setBusy(false);
-    voteStatusEl.textContent = "Wallet detected. Click Vote Yes, Vote No, or View Results.";
+    voteStatusEl.textContent = "Wallet detected. Click Vote Yes, Vote No, or View Results (auto-switches to Sepolia).";
 }
+
+const ethereumProvider = window.ethereum || Web3.givenProvider;
 
 if (!contractAddress) {
     voteStatusEl.textContent = "Contract address is not configured.";
@@ -102,8 +139,8 @@ if (!contractAddress) {
     voteStatusEl.textContent = "Web3 library failed to load. Please refresh the page.";
 } else if (!Web3.utils.isAddress(contractAddress) || !Number.isSafeInteger(chainId) || chainId <= 0) {
     voteStatusEl.textContent = "Invalid contract address or chain ID configuration.";
-} else if (!Web3.givenProvider) {
+} else if (!ethereumProvider) {
     voteStatusEl.textContent = "MetaMask / Ethereum wallet not detected in this browser.";
 } else {
-    initVoting(new Web3(Web3.givenProvider));
+    initVoting(ethereumProvider);
 }
